@@ -68,6 +68,7 @@ export const projects = [
     desc: 'AI-powered image discovery and curation platform with image search, AI tagging, color-based filtering, and personalized recommendations.',
     tech: ['React.js', 'AI Tagging', 'Color Filtering'],
     link: 'https://github.com/Priyanshisaxena2312/image-gallery',
+    live: 'https://image-gallery-chi-three.vercel.app/',
     visual: 'outfit' as const,
   },
   {
@@ -77,6 +78,7 @@ export const projects = [
     desc: 'AI-powered traffic management prototype predicting traffic conditions and estimating travel time with real-time traffic insights.',
     tech: ['AI / ML', 'Data Visualization', 'Web Tech'],
     link: 'https://github.com/Priyanshisaxena2312/Smart-Traffic-Prediction',
+    live: 'https://smart-traffic-prediction-eta.vercel.app/',
     visual: 'heatmap' as const,
   },
 ]
