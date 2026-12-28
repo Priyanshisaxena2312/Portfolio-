@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import gsap from 'gsap'
-import { onStage, SCENES, scrollToId } from '../engine/director'
+import { onStage, SCENES, scrollToId, lenis } from '../engine/director'
 import { profile } from '../data'
 
 /* ───────────────────────── Preloader ───────────────────────── */
@@ -90,6 +90,7 @@ export function Cursor() {
 export function Magnetic({ children, strength = 0.35 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    if (matchMedia('(pointer: coarse)').matches) return
     const el = ref.current!
     const inner = el.firstElementChild as HTMLElement
     const xTo = gsap.quickTo(inner, 'x', { duration: 0.6, ease: 'elastic.out(1,0.4)' })
@@ -127,9 +128,13 @@ export function Hud() {
   const bar = useRef<HTMLDivElement>(null)
   const pct = useRef<HTMLSpanElement>(null)
   const root = useRef<HTMLDivElement>(null)
+  const introDone = useRef(false)
   const [active, setActive] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
+    const onIntro = () => { introDone.current = true }
+    window.addEventListener('intro', onIntro, { once: true })
     let lastScene = -1
     const off = onStage((s) => {
       root.current!.classList.toggle('on-red', SCENES[s.scene].id === 'contact' && (s.t === 0 || s.t > 0.6))
@@ -140,23 +145,84 @@ export function Hud() {
         setActive(s.scene)
       }
     })
-    return () => { off() }
+    const onResize = () => {
+      if (window.innerWidth > 768) setMenuOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('resize', onResize)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      off()
+      window.removeEventListener('intro', onIntro)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [])
 
+  useEffect(() => {
+    if (!introDone.current) return
+    if (menuOpen) lenis?.stop()
+    else lenis?.start()
+  }, [menuOpen])
+
+  const go = (id: string) => {
+    setMenuOpen(false)
+    if (introDone.current) lenis?.start()
+    scrollToId(id)
+  }
+
   return (
-    <div className="hud" ref={root}>
+    <div className={'hud' + (menuOpen ? ' menu-open' : '')} ref={root}>
       <header className="hud-top">
-        <button className="logo" onClick={() => scrollToId('hero')} data-cursor="Top">
+        <button className="logo" onClick={() => go('hero')} data-cursor="Top">
           Priyanshi<sup>®</sup>
         </button>
-        <nav className="hud-nav">
+        <nav className="hud-nav" aria-label="Primary">
           {SCENES.slice(1).map((s, i) => (
-            <button key={s.id} className={active === i + 1 ? 'on' : ''} onClick={() => scrollToId(s.id)}>
+            <button key={s.id} className={active === i + 1 ? 'on' : ''} onClick={() => go(s.id)}>
               <Roll>{s.label}</Roll>
             </button>
           ))}
         </nav>
+        <button
+          className={'hud-burger' + (menuOpen ? ' is-open' : '')}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-drawer"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span />
+          <span />
+        </button>
       </header>
+
+      <div
+        id="mobile-drawer"
+        className={'hud-drawer' + (menuOpen ? ' is-open' : '')}
+        aria-hidden={!menuOpen}
+        onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false) }}
+      >
+        <nav className="drawer-links" aria-label="Mobile navigation">
+          {SCENES.map((s, i) => (
+            <button
+              key={s.id}
+              className={active === i ? 'on' : ''}
+              onClick={() => go(s.id)}
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              <span className="mono">{String(i).padStart(2, '0')}</span>
+              <span>{s.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="drawer-foot mono">
+          <a href={`mailto:${profile.email}`} tabIndex={menuOpen ? 0 : -1}>{profile.email}</a>
+          <a href={profile.resume} target="_blank" rel="noreferrer" tabIndex={menuOpen ? 0 : -1}>Resume ↗</a>
+        </div>
+      </div>
+
       <div className="hud-br mono">
         <span ref={pct}>00</span>%
         <div className="hud-rail"><div ref={bar} /></div>

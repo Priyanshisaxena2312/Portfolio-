@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import gsap from 'gsap'
 import { skills } from '../data'
 import { useScene, range, eOut } from '../engine/hooks'
-import { onScene } from '../engine/director'
+import { onScene, getLayoutMode } from '../engine/director'
 
 /**
  * A 3D orbit of skills around her body. Tags behind her render in the back
@@ -44,8 +44,16 @@ function Orbit({ layer }: { layer: 'front' | 'back' }) {
       if (orbit.vis <= 0) { root.current!.style.visibility = 'hidden'; return }
       root.current!.style.visibility = 'visible'
       root.current!.style.opacity = String(orbit.vis)
-      const mobile = innerWidth < 820
-      const R = mobile ? innerWidth * 0.46 : Math.min(innerWidth * 0.27, innerHeight * 0.46)
+      const layout = getLayoutMode(innerWidth, innerHeight)
+      const R =
+        layout === 'mobile'
+          ? Math.min(innerWidth * 0.34, innerHeight * 0.24)
+          : layout === 'tablet-portrait'
+            ? Math.min(innerWidth * 0.37, innerHeight * 0.28)
+            : layout === 'tablet-landscape'
+              ? Math.min(innerWidth * 0.26, innerHeight * 0.38)
+              : Math.min(innerWidth * 0.27, innerHeight * 0.46)
+      const scaleMul = layout === 'mobile' ? 1.18 : layout === 'tablet-portrait' ? 1.38 : 1.6
       const a = orbit.spin + orbit.p * 5 + orbit.sx * 1.2
       const tilt = -0.28 + orbit.sy * 0.5
       const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tilt), st = Math.sin(tilt)
@@ -60,7 +68,7 @@ function Orbit({ layer }: { layer: 'front' | 'back' }) {
         const front = z2 > 0
         if ((layer === 'front') !== front) { el.style.opacity = '0'; return }
         const persp = 1 / (1.9 - z2 * 0.55)
-        const sc = persp * 1.6 * (0.6 + grow * 0.4)
+        const sc = persp * scaleMul * (0.6 + grow * 0.4)
         el.style.opacity = String(layer === 'front' ? 0.55 + z2 * 0.45 : 0.25 + (1 + z2) * 0.5)
         el.style.transform = `translate3d(${x1 * R * grow}px,${y2 * R * grow}px,0) translate(-50%,-50%) scale(${sc})`
       })

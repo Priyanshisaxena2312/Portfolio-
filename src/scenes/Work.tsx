@@ -19,7 +19,7 @@ export function WorkBack() {
   )
 }
 
-function Visual({ kind }: { kind: 'gauge' | 'heatmap' | 'outfit' }) {
+function Visual({ kind }: { kind: 'gauge' | 'heatmap' | 'outfit' | 'planner' }) {
   const cells = useMemo(() => Array.from({ length: 84 }, () => Math.random()), [])
   if (kind === 'gauge')
     return (
@@ -47,6 +47,36 @@ function Visual({ kind }: { kind: 'gauge' | 'heatmap' | 'outfit' }) {
           ))}
         </div>
         <div className="heat-legend mono"><span>CLEAR</span><i /><span>PEAK TRAFFIC</span></div>
+      </div>
+    )
+  if (kind === 'planner')
+    return (
+      <div className="vis vis-planner">
+        <div className="planner-head mono">
+          <span>STUDYWELL</span>
+          <span>SM-2 · ML</span>
+        </div>
+        <div className="planner-days mono" aria-hidden="true">
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+            <span key={i} className={i === 2 ? 'today' : i < 2 ? 'done' : ''}>{d}</span>
+          ))}
+        </div>
+        <div className="g-rows">
+          {[
+            { t: 'SM-2 Revision', s: 'DUE', hot: true },
+            { t: 'Pomodoro Focus', s: 'STREAK', hot: false },
+            { t: 'ML Time Estimate', s: 'LOCAL', hot: true },
+            { t: 'Smart Timetable', s: 'SYNCED', hot: false },
+          ].map((item) => (
+            <div key={item.t} className={'g-row' + (item.hot ? ' hot' : '')}>
+              <span className="dot" />{item.t}<span className="mono">{item.s}</span>
+            </div>
+          ))}
+        </div>
+        <div className="planner-prog">
+          <div className="planner-prog-top mono"><span>WEEKLY GOAL</span><span>75%</span></div>
+          <div className="planner-bar"><i /></div>
+        </div>
       </div>
     )
   return (
@@ -128,9 +158,16 @@ export default function Work() {
                 <div className="chips">
                   {pr.tech.map((t) => <span key={t}>{t}</span>)}
                 </div>
-                <a className="card-link" href={pr.link} target="_blank" rel="noreferrer" data-cursor="Code">
-                  <Roll>View on GitHub</Roll> <span>↗</span>
-                </a>
+                <div className="card-links">
+                  {'live' in pr && pr.live && (
+                    <a className="card-link card-link-live" href={pr.live} target="_blank" rel="noreferrer" data-cursor="Live">
+                      <Roll>Live Demo</Roll> <span>↗</span>
+                    </a>
+                  )}
+                  <a className="card-link" href={pr.link} target="_blank" rel="noreferrer" data-cursor="Code">
+                    <Roll>View on GitHub</Roll> <span>↗</span>
+                  </a>
+                </div>
               </div>
               <Visual kind={pr.visual} />
             </div>

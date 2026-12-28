@@ -29,7 +29,7 @@ export async function loadFrames(onProgress: (p: number) => void): Promise<void>
   const res = await fetch(`${BASE}frames/manifest.json`)
   manifest = await res.json()
   const n = manifest!.count
-  const dir = window.innerWidth < 820 || (navigator as any).connection?.saveData ? 'sm' : 'lg'
+  const dir = window.innerWidth <= 640 || (navigator as any).connection?.saveData ? 'sm' : 'lg'
   const order: number[] = []
   const seen = new Set<number>()
   for (const stride of [8, 4, 2, 1]) {

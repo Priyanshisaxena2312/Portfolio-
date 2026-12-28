@@ -38,6 +38,8 @@ export type SceneState = {
   vis: number
 }
 
+export type LayoutMode = 'mobile' | 'tablet-portrait' | 'tablet-landscape' | 'desktop'
+
 export type StageState = {
   frameA: number
   frameB: number
@@ -52,7 +54,9 @@ export type StageState = {
   y: number
   vw: number
   vh: number
+  /** true when subject is centered (mobile & portrait tablet) */
   mobile: boolean
+  layout: LayoutMode
 }
 
 type SceneCb = (s: SceneState) => void
@@ -88,9 +92,15 @@ function measure() {
   })
 }
 
+export function getLayoutMode(vw: number, vh: number): LayoutMode {
+  if (vw <= 640 || (vh <= 500 && vw <= 920)) return 'mobile'
+  if (vw <= 1024) return vh > vw ? 'tablet-portrait' : 'tablet-landscape'
+  return 'desktop'
+}
+
 export const stage: StageState = {
   frameA: 0, frameB: 0, t: 0, xA: 0.7, xB: 0.7, kA: 1, kB: 1, scene: 0, progress: 0, y: 0,
-  vw: 1, vh: 1, mobile: false,
+  vw: 1, vh: 1, mobile: false, layout: 'desktop',
 }
 
 function sceneFrame(i: number, p: number) {
@@ -102,7 +112,8 @@ function tick() {
   const y = lenis ? lenis.animatedScroll : window.scrollY
   const vh = window.innerHeight
   const vw = window.innerWidth
-  const mobile = vw < 820
+  const layout = getLayoutMode(vw, vh)
+  const mobile = layout === 'mobile' || layout === 'tablet-portrait'
 
   // scenes
   SCENES.forEach((s, i) => {
@@ -131,8 +142,18 @@ function tick() {
     t = clamp((y - (cur.top - lead)) / span)
     if (t < 1) a = idx - 1
   }
-  const pick = (i: number) => (mobile ? 0.5 : SCENES[i].x)
-  const kk = (i: number) => SCENES[i].k * (mobile ? 0.82 : 1)
+  const pick = (i: number) => {
+    if (mobile) return 0.5
+    if (layout === 'tablet-landscape') {
+      const id = SCENES[i].id
+      if (id === 'hero') return 0.75
+      if (id === 'about') return 0.25
+      if (id === 'work') return 0.76
+    }
+    return SCENES[i].x
+  }
+  const kMul = layout === 'mobile' ? 0.8 : layout === 'tablet-portrait' ? 0.86 : layout === 'tablet-landscape' ? 0.9 : 1
+  const kk = (i: number) => SCENES[i].k * kMul
   stage.frameA = a === b ? sceneFrame(b, pCur) : sceneFrame(a, 1)
   stage.frameB = sceneFrame(b, pCur)
   stage.t = a === b ? 0 : easeIO(t)
@@ -147,6 +168,7 @@ function tick() {
   stage.vw = vw
   stage.vh = vh
   stage.mobile = mobile
+  stage.layout = layout
   stageSubs.forEach((cb) => cb(stage))
 }
 
@@ -167,6 +189,7 @@ export function startDirector() {
   const ro = new ResizeObserver(() => measure())
   ro.observe(document.body)
   window.addEventListener('resize', measure)
+  window.addEventListener('orientationchange', () => setTimeout(measure, 150))
   document.fonts?.ready.then(measure)
 }
 

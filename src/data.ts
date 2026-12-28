@@ -43,15 +43,26 @@ export const about = {
 export const projects = [
   {
     no: '01',
+    name: 'Studywell',
+    kind: 'Full-Stack · ML',
+    desc: 'Open-source Smart Study Planner with interactive timetables, Pomodoro focus tracking, SM-2 spaced repetition, ML difficulty & study-time estimation, and offline-resilient FastAPI + SQLite sync.',
+    tech: ['React 18', 'FastAPI', 'SQLite', 'SQLAlchemy', 'SM-2 ML', 'Recharts'],
+    link: 'https://github.com/Priyanshisaxena2312/Study-Planner',
+    live: 'https://study-planner-omega-five.vercel.app/',
+    visual: 'planner' as const,
+  },
+  {
+    no: '02',
     name: 'Forum Hub',
     kind: 'Full-Stack · AI',
     desc: 'Reddit-inspired discussion platform with interactive debates, community features, and an AI agent to analyze discussions and generate insights.',
     tech: ['HTML', 'CSS', 'JavaScript', 'PHP', 'MySQL'],
     link: 'https://github.com/Priyanshisaxena2312/Forum',
+    live: 'https://forum.infinityfree.io/',
     visual: 'gauge' as const,
   },
   {
-    no: '02',
+    no: '03',
     name: 'Pixora',
     kind: 'AI · Discovery',
     desc: 'AI-powered image discovery and curation platform with image search, AI tagging, color-based filtering, and personalized recommendations.',
@@ -60,22 +71,13 @@ export const projects = [
     visual: 'outfit' as const,
   },
   {
-    no: '03',
+    no: '04',
     name: 'Smart Traffic',
     kind: 'AI / ML · Web',
     desc: 'AI-powered traffic management prototype predicting traffic conditions and estimating travel time with real-time traffic insights.',
     tech: ['AI / ML', 'Data Visualization', 'Web Tech'],
     link: 'https://github.com/Priyanshisaxena2312/Smart-Traffic-Prediction',
     visual: 'heatmap' as const,
-  },
-  {
-    no: '04',
-    name: 'Animated Portfolio',
-    kind: 'React · GSAP',
-    desc: 'Interactive personal portfolio featuring motion-driven sections and responsive project showcases.',
-    tech: ['React.js', 'GSAP', 'Tailwind CSS'],
-    link: 'https://github.com/Priyanshisaxena2312/animated-portfolio',
-    visual: 'gauge' as const,
   },
 ]
 

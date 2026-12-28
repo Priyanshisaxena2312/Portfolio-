@@ -28,10 +28,18 @@ export default function Stage() {
     window.addEventListener('pointermove', mm)
 
     const scaleFor = (s: StageState, k: number, i: number) => {
-      if (!s.mobile) return (s.vh * k * 1.0) / 900
+      if (s.layout === 'desktop') return (s.vh * k * 1.0) / 900
       const sh = shotOf(i)
+      if (s.layout === 'tablet-landscape') {
+        const pw = Math.min(sh.box[2], 960)
+        return Math.min((s.vh * k) / 900, (s.vw * 0.62) / pw)
+      }
+      if (s.layout === 'tablet-portrait') {
+        const pw = Math.min(sh.box[2], 960)
+        return Math.min((s.vh * 0.72) / 900, (s.vw * 0.96) / pw) * (k / 0.86)
+      }
       const pw = Math.min(sh.box[2], 900)
-      return Math.min((s.vh * 0.74) / 900, (s.vw * 1.05) / pw) * (k / 0.82)
+      return Math.min((s.vh * 0.72) / 900, (s.vw * 1.02) / pw) * (k / 0.8)
     }
 
     // draws a fractional frame: blends the two nearest frames for silky motion
